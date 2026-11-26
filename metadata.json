@@ -1,0 +1,6 @@
+{
+  "name": "Simulador de Caja Blanca — tipo_triangulo",
+  "description": "Representación visual e interactiva de las Pruebas de Caja Blanca: Grafo de Flujo de Control, Complejidad Ciclomática V(G), Caminos Básicos y Casos de Prueba.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
