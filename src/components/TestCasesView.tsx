@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Play, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { BASIC_PATHS, TEST_CASES, TestCase } from '../data/whiteBoxModel';
+import { TEST_CASES, TestCase } from '../data/whiteBoxModel';
 
-interface PathsAndCasesViewProps {
+interface TestCasesViewProps {
   onLoadCaseInSimulator: (testCase: TestCase) => void;
   largeText?: boolean;
 }
 
 type OutcomeFilter = 'all' | 'Invalido' | 'No es triangulo' | 'Equilatero' | 'Isosceles' | 'Escaleno' | 'No Pasa';
 
-export const PathsAndCasesView: React.FC<PathsAndCasesViewProps> = ({
+export const TestCasesView: React.FC<TestCasesViewProps> = ({
   onLoadCaseInSimulator,
   largeText = false,
 }) => {
@@ -33,15 +33,14 @@ export const PathsAndCasesView: React.FC<PathsAndCasesViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top Concrete Summary + Filter Bar */}
       <div className="bg-white border border-slate-200 rounded-xl p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
-              12 Caminos Básicos y Casos de Prueba (CP-01 a CP-12)
+              Casos de Prueba para Verificar el Módulo (CP-01 a CP-12)
             </h2>
             <p className={`text-slate-600 mt-1 ${largeText ? 'text-base' : 'text-sm'}`}>
-              De los 12 caminos linealmente independientes, <strong className="font-semibold text-slate-900">11 son ejecutables</strong> y cubren todas las decisiones. Haz clic en cualquier fila para simularla paso a paso en el grafo.
+              Entradas diseñadas sobre los caminos básicos para validar cada decisión. Haz clic en <strong>Simular</strong> para ejecutar cualquier caso en el grafo.
             </p>
           </div>
 
@@ -64,24 +63,23 @@ export const PathsAndCasesView: React.FC<PathsAndCasesViewProps> = ({
         </div>
       </div>
 
-      {/* Table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-600">
-                <th className="py-3.5 px-4 whitespace-nowrap">Caso</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Camino Básico</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">ID Caso</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Camino</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Entrada (a, b, c)</th>
                 <th className="py-3.5 px-4">Condición evaluada</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Salida</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Salida Esperada</th>
+                <th className="py-3.5 px-4 whitespace-nowrap">Salida Obtenida</th>
                 <th className="py-3.5 px-4 whitespace-nowrap">Estado</th>
                 <th className="py-3.5 px-4 text-right whitespace-nowrap">Acción</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {filteredCases.map((tc) => {
-                const pathObj = BASIC_PATHS.find((p) => p.id === tc.pathId);
                 const isPass = tc.status === 'Pasa';
                 return (
                   <tr
@@ -93,22 +91,29 @@ export const PathsAndCasesView: React.FC<PathsAndCasesViewProps> = ({
                     <td className="py-3.5 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap tabular-nums">
                       {tc.id}
                     </td>
-                    <td className="py-3.5 px-4">
-                      <div className="font-mono text-xs text-slate-800 whitespace-nowrap">
-                        {pathObj?.nodes.join(' → ')}
-                      </div>
-                      <div className="text-xs text-slate-500 mt-0.5">
-                        {pathObj?.label}: {pathObj?.summary}
-                      </div>
+                    <td className="py-3.5 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">
+                      Camino {tc.pathId}
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-slate-900 whitespace-nowrap tabular-nums">
-                      ({tc.a}, {tc.b}, {tc.c})
+                    <td className="py-3.5 px-4 font-mono whitespace-nowrap tabular-nums">
+                      {isPass ? (
+                        <span className="text-slate-900">({tc.a}, {tc.b}, {tc.c})</span>
+                      ) : (
+                        <div>
+                          <span className="line-through text-slate-400">({tc.a}, {tc.b}, {tc.c})</span>
+                          <span className="block font-sans text-[11px] font-medium text-amber-700">
+                            No factible (inválido)
+                          </span>
+                        </div>
+                      )}
                     </td>
                     <td className="py-3.5 px-4 text-xs text-slate-600 max-w-xs">
                       {tc.conditionsSummary}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-xs text-slate-800 whitespace-nowrap">
                       {tc.expectedOutput}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-xs text-slate-800 whitespace-nowrap">
+                      {tc.obtainedOutput}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       {isPass ? (
@@ -124,14 +129,20 @@ export const PathsAndCasesView: React.FC<PathsAndCasesViewProps> = ({
                       )}
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => onLoadCaseInSimulator(tc)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        Simular
-                      </button>
+                      {isPass ? (
+                        <button
+                          type="button"
+                          onClick={() => onLoadCaseInSimulator(tc)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          Simular
+                        </button>
+                      ) : (
+                        <span className="text-xs font-medium text-slate-400">
+                          No ejecutable
+                        </span>
+                      )}
                     </td>
                   </tr>
                 );
@@ -141,15 +152,14 @@ export const PathsAndCasesView: React.FC<PathsAndCasesViewProps> = ({
         </div>
       </div>
 
-      {/* Concrete Explanation of CP-09 / Camino 9 */}
       <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-start gap-4">
         <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
         <div>
           <h3 className="text-sm font-semibold text-slate-900">
-            Nota técnica de exposición: ¿Por qué CP-09 (Camino 9) figura como &quot;No Pasa&quot;?
+            Nota técnica sobre CP-09 (No factible)
           </h3>
           <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-            El Camino 9 (<span className="font-mono text-slate-800">I → … → 9 → 12 → 15 → F</span>) exige que en el Nodo 9 (<code className="font-mono">a == b</code>) la rama sea <strong>Falsa</strong> y en el Nodo 12 (<code className="font-mono">a == b</code>) sea <strong>Verdadera</strong>. Como es la misma condición, resulta imposible lógicamente: al probar <span className="font-mono">(4, 4, 6)</span>, el programa recorre el <strong>Camino 8</strong> (<span className="font-mono">9(V) → 10(F) → 12(V)</span>). Por ello se identifican 12 caminos independientes teóricos y <strong>11 ejecutables</strong>.
+            Este camino no es factible porque el <strong>Nodo 9</strong> y el <strong>Nodo 12</strong> evalúan exactamente la misma comparación (<code className="font-mono">a == b</code>). Resulta imposible obtener Falso en el Nodo 9 y Verdadero en el Nodo 12, por lo que ingresar <span className="font-mono text-slate-800">(4, 4, 6)</span> es inválido para recorrer el Camino 9.
           </p>
         </div>
       </div>

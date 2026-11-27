@@ -23,10 +23,11 @@ import { ControlFlowGraph } from './components/ControlFlowGraph';
 import { PythonCodePanel } from './components/PythonCodePanel';
 import { TrianglePreview } from './components/TrianglePreview';
 import { ComplexityView } from './components/ComplexityView';
-import { PathsAndCasesView } from './components/PathsAndCasesView';
+import { BasicPathsView } from './components/BasicPathsView';
+import { TestCasesView } from './components/TestCasesView';
 import { SynthesisView } from './components/SynthesisView';
 
-type TabId = 'simulator' | 'complexity' | 'cases' | 'synthesis';
+type TabId = 'simulator' | 'complexity' | 'paths' | 'cases' | 'synthesis';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('simulator');
@@ -118,7 +119,8 @@ export default function App() {
   const navItems: { id: TabId; label: string }[] = [
     { id: 'simulator', label: 'Simulador GFC' },
     { id: 'complexity', label: 'Complejidad V(G)' },
-    { id: 'cases', label: 'Caminos y Casos' },
+    { id: 'paths', label: 'Caminos Básicos' },
+    { id: 'cases', label: 'Casos de Prueba' },
     { id: 'synthesis', label: 'Síntesis' },
   ];
 
@@ -317,8 +319,10 @@ export default function App() {
                   >
                     <option value="">Entrada libre</option>
                     {TEST_CASES.map((tc) => (
-                      <option key={tc.id} value={tc.id}>
-                        {tc.id}: ({tc.a}, {tc.b}, {tc.c}) — {tc.status === 'No Pasa' ? 'Camino 8 real' : tc.expectedOutput.replace(/"/g, '')}
+                      <option key={tc.id} value={tc.id} disabled={tc.status === 'No Pasa'}>
+                        {tc.status === 'No Pasa'
+                          ? `${tc.id}: No factible (Nodo 9 = Nodo 12)`
+                          : `${tc.id}: (${tc.a}, ${tc.b}, ${tc.c}) — ${tc.expectedOutput.replace(/"/g, '')}`}
                       </option>
                     ))}
                   </select>
@@ -513,8 +517,15 @@ export default function App() {
 
         {activeTab === 'complexity' && <ComplexityView largeText={presentationMode} />}
 
+        {activeTab === 'paths' && (
+          <BasicPathsView
+            onSimulatePath={handleLoadTestCase}
+            largeText={presentationMode}
+          />
+        )}
+
         {activeTab === 'cases' && (
-          <PathsAndCasesView
+          <TestCasesView
             onLoadCaseInSimulator={handleLoadTestCase}
             largeText={presentationMode}
           />
